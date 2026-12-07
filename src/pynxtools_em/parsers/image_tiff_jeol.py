@@ -245,7 +245,16 @@ class JeolTiffParser:
                 logger.warning(f"{self.txt_file_path} either OS or FileNotFound error")
                 return
 
-        if len(self.metadata) > 0:
+        # only the standard TIFF tags (ImageDescription, Make, Model) and an XMP date are
+        # no evidence of a JEOL file (e.g. OME-TIFFs carry them as well)
+        generic = {
+            "tif_tag_description",
+            "tif_tag_vendor",
+            "tif_tag_model",
+            "xmp_create_date",
+        }
+        jeol_keys = [key for key in self.metadata if key not in generic]
+        if jeol_keys or "jeol" in str(self.metadata.get("tif_tag_vendor", "")).lower():
             self.supported = True
 
         if self.verbose:
