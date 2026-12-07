@@ -25,7 +25,7 @@ import yaml
 from pynxtools.dataconverter.convert import convert
 
 from pynxtools_em.parsers.image_tiff_jeol import JeolTiffParser
-from pynxtools_em.parsers.image_tiff_ome import OmeTiffParser
+from pynxtools_em.parsers.image_tiff_ome import OmeTiffParser, same_person
 
 tifffile = pytest.importorskip("tifffile")
 
@@ -105,3 +105,22 @@ def test_plain_tiff_is_not_ome(tmp_path):
     path = tmp_path / "plain.tif"
     tifffile.imwrite(path, np.zeros((8, 8), np.uint8), description="just a description")
     assert not OmeTiffParser(str(path)).supported
+
+
+def test_operator_given_in_full_in_the_eln(tmp_path):
+    """The operator 'ST' of the file is 'Sara Timm' (with ORCID) of the ELN: one user."""
+    assert same_person("ST", "Sara Timm") and same_person("ST", "Timm, Sara")
+    assert not same_person("ST", "Stefan Meier") and not same_person("st", "Sara Timm")
+    eln = tmp_path / "eln_data.yaml"
+    eln.write_text(
+        yaml.safe_dump(
+            dict(ELN, user=[{"name": "Sara Timm", "orcid": "0000-0002-1825-0097"}])
+        )
+    )
+    tif = write_ome_tiff(tmp_path / "a.tif", "2026-11-06T12:05:27+01:00", "Os80_IIb")
+    out = tmp_path / "a.nxs"
+    convert(input_file=(tif, str(eln)), reader="em", nxdl="NXem", output=str(out))
+    with h5py.File(out, "r") as h5:
+        users = [k for k in h5["entry1"] if k.startswith("user")]
+        assert users == ["user1"]
+        assert h5["entry1/user1/name"][()] == b"Sara Timm"

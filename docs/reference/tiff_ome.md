@@ -13,4 +13,4 @@ The metadata of the file are parsed after the ELN. When several files are conver
 | Microscope/Manufacturer (or from the model name), Model | :heavy_check_mark: `/ENTRY/measurement/instrument/fabrication` |
 | Detector/Voltage, VoltageUnit (high tension, >= 1 kV) | :heavy_check_mark: `.../electron_source/voltage` |
 | Objective/NominalMagnification | :heavy_check_mark: `.../optics/magnification` |
-| Experimenter (name or user name) | :heavy_check_mark: additional `/ENTRY/userID` with role operator |
+| Experimenter (name or user name) | :heavy_check_mark: additional `/ENTRY/userID` with role operator, unless the ELN lists this person already (same name, or initials such as `ST` of a full name such as `Sara Timm`) |

@@ -32,6 +32,7 @@ and sample name of its own image.
 
 import datetime as dt
 import mmap
+import re
 import xml.etree.ElementTree as ET
 
 import flatdict as fd
@@ -96,6 +97,20 @@ def vendor_of(text: str) -> str:
         if low.startswith(key) or f" {key}" in low:
             return name
     return ""
+
+
+def same_person(operator: str, name: str) -> bool:
+    """Is the operator of the file (often only initials, e.g. 'ST') the user ``name``
+    given in the ELN (e.g. 'Sara Timm', with ORCID)? Then no second user is added."""
+    operator, name = " ".join(operator.split()), " ".join(str(name).split())
+    if operator.lower() == name.lower():
+        return True
+    if re.fullmatch(r"[A-Z]{2,4}", operator) and " " in name:
+        if "," in name:  # "Timm, Sara"
+            last, first = (part.strip() for part in name.split(",", 1))
+            name = f"{first} {last}"
+        return "".join(part[0] for part in name.split()).upper() == operator
+    return False
 
 
 class OmeTiffParser:
@@ -247,12 +262,12 @@ class OmeTiffParser:
         )
         if self.operator:  # the operator as an additional user, unless already listed
             prefix = f"/ENTRY[entry{self.entry_id}]/userID[user"
-            names = {
-                str(v).strip().lower()
+            names = [
+                str(v)
                 for k, v in template.items()
                 if k.startswith(prefix) and k.endswith("]/name")
-            }
-            if self.operator.strip().lower() not in names:
+            ]
+            if not any(same_person(self.operator, name) for name in names):
                 used = {
                     k[len(prefix) :].split("]", 1)[0]
                     for k in template.keys()
