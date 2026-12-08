@@ -71,6 +71,7 @@ for the respective file formats of technology partners of the electron microscop
 - [JEOL Tagged Image File Format TIFF](reference/tiff_jeol.md)
 - [SerialEM MRC and MDOC File Formats](reference/rsciio_mrc.md)
 - [Nion Co. projects with NDATA and HDF5 files](reference/nxs_nion.md)
+- [OME-TIFF, e.g. TRS ImageSP (OME-XML header)](reference/tiff_ome.md)
 - [Point Electronic DISS Tagged Image File Format TIFF](reference/tiff_point.md)
 - [TESCAN Tagged Image File Format TIFF](reference/tiff_tescan.md)
 - [ThermoFisher Tagged Image File Format TIFF](reference/tiff_tfs.md)

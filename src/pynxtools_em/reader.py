@@ -47,6 +47,7 @@ from pynxtools_em.parsers.image_png_protochips import ProtochipsPngSetParser
 from pynxtools_em.parsers.image_tiff_fei_legacy import FeiLegacyTiffParser
 from pynxtools_em.parsers.image_tiff_hitachi import HitachiTiffParser
 from pynxtools_em.parsers.image_tiff_jeol import JeolTiffParser
+from pynxtools_em.parsers.image_tiff_ome import OmeTiffParser
 from pynxtools_em.parsers.image_tiff_point_electronic import PointElectronicTiffParser
 from pynxtools_em.parsers.image_tiff_tescan import TescanTiffParser
 from pynxtools_em.parsers.image_tiff_tfs import TfsTiffParser
@@ -78,9 +79,14 @@ class EMReader(BaseReader):
         template: dict | None = None,
         file_paths: tuple[str] = None,
         objects: tuple[Any] = None,
+        **kwargs,
     ):
         """
         Read method to prepare the template.
+
+        Extra keyword arguments from the converter (for example `config_file`
+        from `pynx convert -c`) are accepted and ignored, since this reader
+        does not use them.
         """
         logger.info(os.getcwd())
         tic = perf_counter_ns()
@@ -165,6 +171,7 @@ class EMReader(BaseReader):
                 RsciioGatanParser,
                 NionProjectParser,
                 FeiLegacyTiffParser,
+                OmeTiffParser,
             ]
             for parser_type in parsers_no_sidecar_file:
                 parser = parser_type(case.dat[0], entry_id)
