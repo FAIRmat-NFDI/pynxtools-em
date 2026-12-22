@@ -41,7 +41,7 @@ import yaml
 
 # from pathlib import Path
 from pynxtools.dataconverter.convert import convert
-from pynxtools.dataconverter.helpers import get_nxdl_root_and_path
+from pynxtools.nexus.utils import get_nxdl_root_and_path
 
 from pynxtools_em import get_pynxtools_em_version
 from pynxtools_em.utils.default_config import SEPARATOR
